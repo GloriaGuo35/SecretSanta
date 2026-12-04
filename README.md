@@ -7,7 +7,31 @@ Grow a Christmas tree your friends can decorate, over your own Wi-Fi or phone ho
 3. **Open your gifts.** New decorations appear on your tree as they're hung. Tap one to open its card.
 4. **Photo together.** Take your own Santa-hat photo once. Every card with a photo can then show you and your friend in one festive picture, which you can save.
 
-There's also the original **Hat camera** at `/studio`.
+## Hat camera and hand magic
+
+The **Hat camera** (`/studio`) puts a Santa hat on every face and reacts to hand gestures. The same gestures also work when friends take the photo for their card.
+
+| Do this | You get |
+| --- | --- |
+| Tap your thumb to your index finger | a sung note ("jin-gle bells…") |
+| Thumb to middle finger | a ringing bell, *ding!* |
+| Thumb to ring finger | a flurry of snow |
+| Thumb to pinky | floating hearts |
+| Heart hands (index tips and thumb tips touching) | *Merry Christmas* |
+| Both palms out | *Happy Holidays* and a shower of festive emoji |
+| Thumbs up | clinking glasses, *cheers!* |
+| Fingertips together like a roof | a painted tree appears; tap your fingers to hang ornaments on it |
+| Pucker up | blow a kiss |
+| Open hand above your head | mistletoe hangs over you; lean in with someone for *caught under the mistletoe!* |
+| Shake a fist | snow globe |
+| Hold a ✌ peace sign | take a photo after a 3-2-1 countdown |
+| Two L's, like a frame | start the photo booth |
+
+Not sure how a gesture looks? Tap it in the list beside the camera to see its effect.
+
+**Photo booth:** choose *Classic* (4 poses) or *Party* (6 poses), optionally sign it, and press **Photo booth** (or make a frame with your hands). Each pose has a prompt and a countdown, and you get a printable strip to download.
+
+The finger taps are silent. The other effects make small sounds, which you can turn off with **Sound on/off**. There is no video recording.
 
 ## Run it
 
@@ -21,7 +45,7 @@ npm install
 npm start
 ```
 
-The first start needs internet so the laptop can download the face-tracking models (about 4 MB). They're cached in `data/models/`, so after that it works even if the hotspot has no internet.
+The first start needs internet so the laptop can download the face- and hand-tracking models (about 12 MB). They're cached in `data/models/`, so after that it works even if the hotspot has no internet.
 
 The server prints two addresses:
 
@@ -66,6 +90,7 @@ This is expected. The traffic is still encrypted, and it only travels between yo
 | `public/js/hat-camera.js` | Webcam + MediaPipe face tracking + Santa hat; captures a photo and a cut-out of the person |
 | `public/js/together.js` | Puts the owner and a friend in one picture |
 | `public/js/decorations.js` | Tree and decoration artwork |
-| `public/studio.html` | The original Santa hat camera |
+| `public/studio.html` | The Hat camera: gestures, snapshots and the photo booth |
+| `public/js/fx/` | Gesture detection, effects, sounds and the photo booth strip |
 
 Set `PORT` / `HTTPS_PORT` to change the ports (defaults 3000 and 3443).
