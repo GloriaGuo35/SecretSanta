@@ -21,7 +21,7 @@ export function createCameraPanel({ onChange = () => {}, snapLabel = 'Snap photo
       <div class="cam-count" hidden></div>
       <div class="cam-flash"></div>
     </div>
-    <p class="cam-tip" hidden>Try heart hands, a thumbs up, or tap your thumb to each finger. Hold a ✌ peace sign to snap hands-free.</p>
+    <p class="cam-tip" hidden>Try heart hands, a thumbs up, or both palms out. Hold a ✌ peace sign to snap hands-free.</p>
     <div class="cam-actions">
       <button class="btn btn-cream cam-snap" type="button" hidden>${icon('camera')} ${snapLabel}</button>
       <button class="btn btn-ghost cam-retake" type="button" hidden>Retake</button>

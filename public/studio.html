@@ -206,7 +206,6 @@
           <section class="gestures" aria-labelledby="gestures-title">
             <h2 id="gestures-title">A little hand magic</h2>
             <p>Make these in front of the camera, or tap one to try it.</p>
-            <div class="gesture-group"><h3>Tap your thumb to a finger</h3><ul class="gesture-list" id="taps"></ul></div>
             <div class="gesture-group"><h3>Strike a pose</h3><ul class="gesture-list" id="poses"></ul></div>
             <div class="gesture-group"><h3>Hands-free camera</h3><ul class="gesture-list" id="camera-gestures"></ul></div>
           </section>
@@ -248,24 +247,18 @@
     let fpsTimer;
 
     const GESTURES = {
-      taps: [
-        ['tapIndex', 'Thumb + index', 'sing a note'],
-        ['tapMiddle', 'Thumb + middle', 'ring a bell'],
-        ['tapRing', 'Thumb + ring', 'let it snow'],
-        ['tapPinky', 'Thumb + pinky', 'float hearts'],
-      ],
       poses: [
         ['heart', 'Heart hands', 'Merry Christmas'],
         ['palms', 'Both palms out', 'Happy Holidays'],
         ['thumbs', 'Thumbs up', 'cheers!'],
-        ['tree', 'Fingertips together like a roof', 'a tree to decorate'],
+        ['tree', 'Fingertips together like a roof', 'a Christmas tree'],
         ['kiss', 'Pucker up', 'blow a kiss'],
         ['mistletoe', 'Hand above your head', 'mistletoe'],
         ['shake', 'Shake a fist', 'snow globe'],
       ],
       'camera-gestures': [
         ['peace', 'Hold a peace sign', 'take a photo'],
-        ['frame', 'Two L’s, like a frame', 'photo booth'],
+        ['frame', 'Two L’s, like a frame (hold still)', 'photo booth'],
       ],
     };
     for (const [list, items] of Object.entries(GESTURES)) {
@@ -339,7 +332,7 @@
       if (type === 'peace') return void (mode === 'live' && countdownSnap());
       if (type === 'frame') return void (mode === 'live' && runBooth());
       const w = canvas.width, h = canvas.height;
-      const spots = { tapIndex: [0.3, 0.6], tapMiddle: [0.7, 0.6], tapRing: [0.5, 0.45], tapPinky: [0.4, 0.7], heart: [0.5, 0.65], thumbs: [0.7, 0.7], kiss: [0.5, 0.5], shake: [0.5, 0.6] };
+      const spots = { heart: [0.5, 0.65], thumbs: [0.7, 0.7], kiss: [0.5, 0.5], shake: [0.5, 0.6] };
       const [x, y] = spots[type] ?? [0.5, 0.5];
       camera.trigger(type, x * w, y * h, { dir: { x: 0, y: 0 } });
     }));
