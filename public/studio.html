@@ -96,6 +96,45 @@
     @media (max-width: 720px) { .shell { max-width: 688px; } header { min-height: 76px; } .header-note { font-size: 8px; letter-spacing: 1px; } main { padding-top: 28px; } .workspace { grid-template-columns: 1fr; gap: 20px; } .intro-sparkle { display: none; } aside { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; } .filter-section { grid-column: 1; } .guide { grid-column: 2; grid-row: 1 / 4; padding: 0; border: 0; } .up-next { grid-column: 1; } .debug-button { grid-column: 1; align-self: start; } .privacy { margin-top: 26px; } }
     @media (max-width: 420px) { .shell { padding: 0 18px; } .wordmark { font-size: 22px; } .header-note svg { display: none; } h1 { font-size: 35px; } .intro p { max-width: 260px; font-size: 12px; } .stage-center { inset: 45px 14px 15px; } .camera-art { width: 48px; height: 48px; margin-bottom: 12px; } .camera-art > svg { width: 25px; height: 25px; } .camera-art .little-star { width: 16px; height: 16px; } .stage-center h2 { font-size: 22px; margin-bottom: 7px; } .stage-center p { font-size: 10px; margin-bottom: 12px; max-width: 250px; } .primary { min-height: 38px; padding: 8px 18px; } .camera-notice { display: none; } .stage-top { top: 12px; left: 12px; right: 12px; } .status-pill { font-size: 8px; padding: 4px 7px; } .resolution { font-size: 8px; } .toolbar-note { font-size: 9px; } .snapshot { font-size: 11px; padding: 8px 11px; } aside { grid-template-columns: 1fr; } .guide { grid-column: 1; grid-row: auto; padding: 22px 0 4px; } .filter-card { padding: 12px 16px; } .up-next { margin: 15px 0; } footer { font-size: 8px; } footer .footer-signoff { font-size: 12px; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .ghost-button { display: flex; align-items: center; gap: 7px; border: 1px solid #f6f0df30; border-radius: 6px; background: transparent; color: var(--cream); padding: 9px 13px; min-height: 40px; font-size: 12px; font-weight: 600; }
+    .ghost-button:hover:not(:disabled) { background: #ffffff0d; }
+    .ghost-button:disabled { color: #8fa197; border-color: #ffffff19; }
+    .ghost-button svg { width: 16px; height: 16px; }
+    .booth-settings { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: -4px 0 12px; color: var(--muted); font-size: 11px; }
+    .booth-settings select, .booth-settings input { background: #0c1d18; color: var(--cream); border: 1px solid #ffffff2b; border-radius: 6px; padding: 7px 9px; font: inherit; font-size: 12px; }
+    .booth-settings input { width: 150px; }
+    .thumbs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .thumbs:empty { display: none; }
+    .thumb { width: 72px; aspect-ratio: 4 / 3; border-radius: 6px; border: 1px dashed #ffffff33; display: grid; place-items: center; color: var(--muted); font-size: 12px; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .booth-cue { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); text-align: center; background: #10231ee6; border: 1px solid #ffffff22; border-radius: 10px; padding: 8px 16px; pointer-events: none; }
+    .booth-cue small { display: block; color: var(--gold); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 600; }
+    .booth-cue strong { font: italic 22px Georgia, serif; font-weight: normal; }
+    .countdown { position: absolute; right: 26px; top: 50px; font: 96px/1 Georgia, serif; color: #fff; text-shadow: 0 4px 20px #000a; pointer-events: none; }
+    .countdown.pop { animation: count-pop .8s ease-out; }
+    @keyframes count-pop { from { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } }
+    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .flash.on { animation: flash .5s ease-out; }
+    @keyframes flash { from { opacity: .9; } }
+    .gestures { padding: 22px 0 18px; border-bottom: 1px solid var(--line); }
+    .gestures h2 { font: 23px/1.25 Georgia, serif; letter-spacing: -.4px; margin: 0 0 6px; }
+    .gestures > p { margin: 0 0 14px; color: var(--muted); font-size: 11px; }
+    .gesture-group { margin: 0 0 12px; }
+    .gesture-group h3 { color: var(--gold); font-size: 9px; letter-spacing: 1.8px; text-transform: uppercase; margin: 0 0 6px; font-weight: 600; }
+    .gesture-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .gesture-list button { width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: left; background: transparent; border: 0; border-radius: 6px; padding: 5px 6px; color: var(--cream); font-size: 12px; }
+    .gesture-list button:hover:not(:disabled) { background: #ffffff0d; }
+    .gesture-list button:disabled { cursor: default; }
+    .gesture-list b { font-weight: 500; flex: 1; }
+    .gesture-list span { color: var(--muted); font-size: 11px; text-align: right; }
+    dialog.result { width: min(720px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 18px; border: 1px solid #ffffff26; border-radius: 16px; background: var(--panel); color: var(--cream); box-shadow: 0 30px 80px #000a; }
+    dialog.result::backdrop { background: #050d0bcc; }
+    dialog.result img { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; background: #0c1d18; }
+    dialog.result h2 { font: 22px Georgia, serif; margin: 0 0 12px; }
+    .result-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .result-actions a { text-decoration: none; }
+    @media (max-width: 420px) { .booth-cue { top: 40px; padding: 6px 10px; } .booth-cue strong { font-size: 17px; } .countdown { font-size: 64px; right: 14px; top: 36px; } .toolbar { flex-direction: column; align-items: stretch; } .toolbar-actions { justify-content: stretch; } .toolbar-actions > * { flex: 1; justify-content: center; } }
   </style>
 </head>
 <body>
@@ -106,6 +145,8 @@
     <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="icon-film" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v5H8zM8 13h8v5H8z"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
     <symbol id="icon-mirror" viewBox="0 0 24 24"><path d="M12 3v18M8 6 3 12l5 6Zm8 0 5 6-5 6Z"/></symbol>
   </svg>
   <div class="shell">
@@ -115,24 +156,26 @@
     </header>
     <main>
       <section class="intro" aria-labelledby="page-title">
-        <div class="eyebrow">The holiday camera · Vol. 01</div>
+        <div class="eyebrow">The holiday camera · Vol. 02</div>
         <h1>Your holiday <em>alter ego.</em></h1>
-        <p>One camera. A classic red hat. An instant dose of merry.</p>
+        <p>A classic red hat, a little hand magic, and a photo booth for the merry moments.</p>
         <svg class="intro-sparkle" aria-hidden="true"><use href="#icon-sparkle"/></svg>
       </section>
       <div class="workspace">
         <section class="camera-column" aria-label="Santa hat camera">
           <div class="stage" id="stage" data-live="false">
-            <video id="video" autoplay muted playsinline hidden></video>
-            <canvas id="canvas" width="640" height="480" aria-label="Mirrored webcam preview with a Santa hat on each detected face"></canvas>
+            <canvas id="canvas" width="640" height="480" aria-label="Mirrored webcam preview with a Santa hat on each face and festive effects"></canvas>
             <div class="stage-top">
               <span class="status-pill"><span class="status-dot"></span><span id="camera-status">Camera off</span></span>
               <span class="resolution" id="resolution">640 × 480</span>
             </div>
+            <div class="booth-cue" id="booth-cue" hidden><small id="booth-step"></small><strong id="booth-text"></strong></div>
+            <div class="countdown" id="countdown" aria-live="assertive" hidden></div>
+            <div class="flash" id="flash"></div>
             <div class="stage-center" id="start-panel">
               <div class="camera-art" aria-hidden="true"><svg><use href="#icon-camera"/></svg><svg class="little-star"><use href="#icon-sparkle"/></svg></div>
               <h2 id="panel-title">Let’s make you merry.</h2>
-              <p id="panel-description">Turn on your camera and we’ll take care of the hat. Your good side? That’s all you.</p>
+              <p id="panel-description">Turn on your camera and we’ll take care of the hat. Then try making a heart with your hands.</p>
               <button class="primary" id="start-button" type="button"><svg aria-hidden="true"><use href="#icon-camera"/></svg><span>Turn on camera</span></button>
               <span class="camera-notice">Just you, your browser, and a little magic.</span>
             </div>
@@ -142,22 +185,30 @@
           </div>
           <div class="toolbar">
             <span class="toolbar-note"><svg aria-hidden="true"><use href="#icon-mirror"/></svg> Mirrored, just like your selfie camera</span>
-            <button class="snapshot" id="snapshot-button" type="button" disabled><svg aria-hidden="true"><use href="#icon-download"/></svg> Snapshot</button>
+            <div class="toolbar-actions">
+              <button class="ghost-button" id="sound-button" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-sound"/></svg> <span>Sound on</span></button>
+              <button class="ghost-button" id="booth-button" type="button" disabled><svg aria-hidden="true"><use href="#icon-film"/></svg> Photo booth</button>
+              <button class="snapshot" id="snapshot-button" type="button" disabled><svg aria-hidden="true"><use href="#icon-camera"/></svg> Snapshot</button>
+            </div>
           </div>
+          <div class="booth-settings">
+            <label>Booth <select id="booth-theme"></select></label>
+            <label>Sign it <input id="booth-sign" maxlength="30" placeholder="your name (optional)" autocomplete="given-name"></label>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
           <p id="announcement" role="status" aria-live="polite"></p>
         </section>
-        <aside aria-label="Filter and instructions">
+        <aside aria-label="Filter and gestures">
           <section class="filter-section">
             <h2 class="section-label">Your festive look</h2>
             <div class="filter-card"><svg class="hat-icon" aria-hidden="true"><use href="#icon-hat"/></svg><div><p class="filter-name">The Santa hat</p><span class="active-label">Selected filter</span></div><svg class="filter-check" aria-hidden="true"><use href="#icon-check"/></svg></div>
           </section>
-          <section class="guide">
-            <h2>Less setup.<br>More ho, ho, ho.</h2>
-            <ol>
-              <li><div><strong>Let there be light</strong><p>Face your camera in a well-lit spot. We’ll find your festive fit.</p></div></li>
-              <li><div><strong>Give it a little tilt</strong><p>Your hat moves with you. Lean in, lean out, make it yours.</p></div></li>
-              <li><div><strong>Make room for merry</strong><p>Bring a friend. There’s a hat for everyone (up to four).</p></div></li>
-            </ol>
+          <section class="gestures" aria-labelledby="gestures-title">
+            <h2 id="gestures-title">A little hand magic</h2>
+            <p>Make these in front of the camera, or tap one to try it.</p>
+            <div class="gesture-group"><h3>Tap your thumb to a finger</h3><ul class="gesture-list" id="taps"></ul></div>
+            <div class="gesture-group"><h3>Strike a pose</h3><ul class="gesture-list" id="poses"></ul></div>
+            <div class="gesture-group"><h3>Hands-free camera</h3><ul class="gesture-list" id="camera-gestures"></ul></div>
           </section>
           <div class="up-next"><div><p class="section-label">New from the workshop</p><strong>Christmas trees with cards from friends</strong></div><a class="soon" href="/" style="color:var(--cream);text-decoration:none">Try it</a></div>
           <button class="debug-button" id="debug-button" type="button" aria-pressed="false"><span>Behind the magic · Debug view</span><kbd>D</kbd></button>
@@ -167,31 +218,71 @@
     </main>
     <footer><span>SANTA STUDIO &nbsp; / &nbsp; Made for the merry moments.</span><span class="footer-signoff">Stay a little jolly.</span></footer>
   </div>
+  <dialog class="result" id="result" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <img id="result-image" alt="">
+    <div class="result-actions">
+      <button class="ghost-button" type="button" id="result-close">Back to camera</button>
+      <a class="snapshot" id="result-download" download><svg aria-hidden="true"><use href="#icon-download"/></svg> Download</a>
+    </div>
+  </dialog>
   <script type="module">
     import { HatCamera } from '/js/hat-camera.js';
+    import { BOOTH_THEMES, composeStrip } from '/js/fx/booth.js';
+    import { sfx, sound } from '/js/fx/sounds.js';
 
-    const canvas = document.querySelector('#canvas');
-    const stage = document.querySelector('#stage');
-    const startPanel = document.querySelector('#start-panel');
-    const startButton = document.querySelector('#start-button');
-    const snapshotButton = document.querySelector('#snapshot-button');
-    const cameraStatus = document.querySelector('#camera-status');
-    const hint = document.querySelector('#hint');
-    const fpsOutput = document.querySelector('#fps');
-    const debugButton = document.querySelector('#debug-button');
-    const announcement = document.querySelector('#announcement');
+    const $ = selector => document.querySelector(selector);
+    const canvas = $('#canvas');
+    const stage = $('#stage');
+    const startPanel = $('#start-panel');
+    const startButton = $('#start-button');
+    const snapshotButton = $('#snapshot-button');
+    const boothButton = $('#booth-button');
+    const cameraStatus = $('#camera-status');
+    const hint = $('#hint');
+    const fpsOutput = $('#fps');
+    const debugButton = $('#debug-button');
+    const announcement = $('#announcement');
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let mode = 'off'; // off | live | countdown | booth
     let fpsTimer;
+
+    const GESTURES = {
+      taps: [
+        ['tapIndex', 'Thumb + index', 'sing a note'],
+        ['tapMiddle', 'Thumb + middle', 'ring a bell'],
+        ['tapRing', 'Thumb + ring', 'let it snow'],
+        ['tapPinky', 'Thumb + pinky', 'float hearts'],
+      ],
+      poses: [
+        ['heart', 'Heart hands', 'Merry Christmas'],
+        ['palms', 'Both palms out', 'Happy Holidays'],
+        ['thumbs', 'Thumbs up', 'cheers!'],
+        ['tree', 'Fingertips together like a roof', 'a tree to decorate'],
+        ['kiss', 'Pucker up', 'blow a kiss'],
+        ['mistletoe', 'Hand above your head', 'mistletoe'],
+        ['shake', 'Shake a fist', 'snow globe'],
+      ],
+      'camera-gestures': [
+        ['peace', 'Hold a peace sign', 'take a photo'],
+        ['frame', 'Two L’s, like a frame', 'photo booth'],
+      ],
+    };
+    for (const [list, items] of Object.entries(GESTURES)) {
+      $(`#${list}`).innerHTML = items.map(([type, name, does]) => `<li><button type="button" data-gesture="${type}" disabled><b>${name}</b><span>${does}</span></button></li>`).join('');
+    }
+    const gestureButtons = [...document.querySelectorAll('[data-gesture]')];
 
     const camera = new HatCamera(canvas, {
       onStatus({ state, faces, message }) {
         if (state === 'loading') {
           // The preview is up; the face model is still on its way.
           stage.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
-          document.querySelector('#resolution').textContent = `${canvas.width} × ${canvas.height}`;
+          $('#resolution').textContent = `${canvas.width} × ${canvas.height}`;
           stage.dataset.live = 'true';
           startPanel.hidden = true;
           cameraStatus.textContent = 'Camera on';
-          snapshotButton.disabled = false;
+          setMode('live');
           hint.hidden = false;
           hint.textContent = 'Loading model…';
         }
@@ -202,45 +293,190 @@
         }
         if (state === 'nomodel') { hint.hidden = false; hint.textContent = message; }
       },
+      onGesture(event) {
+        if (event.type === 'peace' && mode === 'live') countdownSnap();
+        if (event.type === 'frame' && mode === 'live') runBooth();
+      },
     });
 
+    function setMode(next) {
+      mode = next;
+      const live = mode === 'live';
+      snapshotButton.disabled = !live;
+      boothButton.disabled = !live;
+      $('#booth-theme').disabled = mode === 'booth';
+      gestureButtons.forEach(button => { button.disabled = mode === 'off'; });
+      // Only one photo at a time: no new photo or booth while one is in progress.
+      camera.engine.suppress(live ? [] : ['peace', 'frame']);
+    }
+
+    // ---- start ----
     startButton.addEventListener('click', async () => {
+      sound.unlock();
       startButton.disabled = true;
-      document.querySelector('#panel-title').textContent = 'A little magic, coming up…';
-      document.querySelector('#panel-description').textContent = 'Allow camera access in your browser to begin.';
+      $('#panel-title').textContent = 'A little magic, coming up…';
+      $('#panel-description').textContent = 'Allow camera access in your browser to begin.';
       try {
         await camera.start();
       } catch (error) {
         camera.stop();
+        setMode('off');
         startPanel.hidden = false;
         stage.dataset.live = 'false';
         hint.hidden = true;
-        snapshotButton.disabled = true;
         cameraStatus.textContent = 'Setup unavailable';
-        document.querySelector('#panel-title').textContent = 'Let’s get you connected.';
-        document.querySelector('#panel-description').textContent = error.message;
+        $('#panel-title').textContent = 'Let’s get you connected.';
+        $('#panel-description').textContent = error.message;
         startButton.querySelector('span').textContent = 'Try again';
       } finally {
         startButton.disabled = false;
       }
     });
 
-    snapshotButton.addEventListener('click', async () => {
-      snapshotButton.disabled = true;
+    // ---- try a gesture by tapping it ----
+    gestureButtons.forEach(button => button.addEventListener('click', () => {
+      const type = button.dataset.gesture;
+      if (type === 'peace') return void (mode === 'live' && countdownSnap());
+      if (type === 'frame') return void (mode === 'live' && runBooth());
+      const w = canvas.width, h = canvas.height;
+      const spots = { tapIndex: [0.3, 0.6], tapMiddle: [0.7, 0.6], tapRing: [0.5, 0.45], tapPinky: [0.4, 0.7], heart: [0.5, 0.65], thumbs: [0.7, 0.7], kiss: [0.5, 0.5], shake: [0.5, 0.6] };
+      const [x, y] = spots[type] ?? [0.5, 0.5];
+      camera.trigger(type, x * w, y * h, { dir: { x: 0, y: 0 } });
+    }));
+
+    // ---- photos ----
+    function flash() {
+      const element = $('#flash');
+      element.classList.remove('on');
+      void element.offsetWidth;
+      element.classList.add('on');
+      sfx.shutter();
+    }
+
+    async function countdown(from = 3, stepMs = 800) {
+      const element = $('#countdown');
+      element.hidden = false;
+      for (let n = from; n > 0; n--) {
+        element.textContent = n;
+        element.classList.remove('pop');
+        void element.offsetWidth;
+        element.classList.add('pop');
+        sfx.tick();
+        await sleep(stepMs);
+      }
+      element.hidden = true;
+    }
+
+    async function takePhoto() {
+      flash();
+      const shot = await camera.capture({ cutout: false });
+      return shot.photo;
+    }
+
+    const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+
+    function showResult(title, src, filename) {
+      $('#result-title').textContent = title;
+      $('#result-image').src = src;
+      $('#result-image').alt = title;
+      $('#result-download').href = src;
+      $('#result-download').download = filename;
+      $('#result').showModal();
+    }
+    $('#result-close').addEventListener('click', () => $('#result').close());
+
+    async function snap() {
       try {
-        const { photo } = await camera.capture();
-        const link = document.createElement('a');
-        link.href = photo;
-        link.download = `santa-studio-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`;
-        link.click();
-        announcement.textContent = 'Snapshot saved. Looking merry!';
+        const photo = await takePhoto();
+        announcement.textContent = 'Snapshot taken. Looking merry!';
+        showResult('Your snapshot', photo, `santa-studio-${stamp()}.jpg`);
+      } catch (error) {
+        announcement.textContent = error.message;
+      }
+    }
+
+    async function countdownSnap() {
+      setMode('countdown');
+      try {
+        await countdown(3, 800);
+        if (camera.live) await snap();
+      } finally {
+        setMode(camera.live ? 'live' : 'off');
+      }
+    }
+
+    snapshotButton.addEventListener('click', async () => {
+      setMode('countdown');
+      await snap();
+      setMode(camera.live ? 'live' : 'off');
+    });
+
+    // ---- photo booth ----
+    const themeSelect = $('#booth-theme');
+    themeSelect.innerHTML = Object.entries(BOOTH_THEMES).map(([id, theme]) => `<option value="${id}">${theme.name}</option>`).join('');
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = src;
+      });
+    }
+
+    async function runBooth() {
+      if (mode !== 'live') return;
+      const theme = BOOTH_THEMES[themeSelect.value] ?? BOOTH_THEMES.classic;
+      setMode('booth');
+      camera.fx.clear();
+      const cue = $('#booth-cue');
+      const thumbs = $('#thumbs');
+      thumbs.innerHTML = theme.poses.map((_, i) => `<div class="thumb">${i + 1}</div>`).join('');
+      const frames = [];
+      try {
+        for (let i = 0; i < theme.poses.length; i++) {
+          const pose = theme.poses[i];
+          cue.hidden = false;
+          $('#booth-step').textContent = `Pose ${i + 1} of ${theme.poses.length}`;
+          $('#booth-text').textContent = pose.cue;
+          if (pose.mistletoe) {
+            const face = camera.faceInfo[0]?.box;
+            camera.fx.hangMistletoe(face ? face.x + face.w / 2 : canvas.width / 2, 60);
+          }
+          await sleep(i === 0 ? 1600 : 1100);
+          await countdown(3, theme.countMs);
+          if (!camera.live) throw new Error('The camera turned off.');
+          const photo = await takePhoto();
+          frames.push(await loadImage(photo));
+          thumbs.children[i].innerHTML = `<img src="${photo}" alt="Pose ${i + 1}">`;
+          camera.fx.clear(); // nothing from this pose carries into the next photo
+          await sleep(450);
+        }
+        cue.hidden = true;
+        const strip = composeStrip(frames, theme, $('#booth-sign').value.trim());
+        showResult('Your photo booth strip', strip.toDataURL('image/jpeg', 0.92), `photo-booth-${stamp()}.jpg`);
+        announcement.textContent = 'Your strip is ready!';
       } catch (error) {
         announcement.textContent = error.message;
       } finally {
-        snapshotButton.disabled = !camera.live;
+        cue.hidden = true;
+        $('#countdown').hidden = true;
+        camera.fx.clear();
+        setMode(camera.live ? 'live' : 'off');
       }
-    });
+    }
+    boothButton.addEventListener('click', runBooth);
 
+    // ---- sound ----
+    const soundButton = $('#sound-button');
+    const showSound = () => {
+      soundButton.setAttribute('aria-pressed', String(!sound.muted));
+      soundButton.querySelector('span').textContent = sound.muted ? 'Sound off' : 'Sound on';
+    };
+    soundButton.addEventListener('click', () => { sound.muted = !sound.muted; sound.unlock(); showSound(); });
+    showSound();
+
+    // ---- debug ----
     function toggleDebug() {
       camera.debug = !camera.debug;
       debugButton.setAttribute('aria-pressed', String(camera.debug));
@@ -250,9 +486,10 @@
     }
     debugButton.addEventListener('click', toggleDebug);
     window.addEventListener('keydown', event => {
-      if (event.key.toLowerCase() === 'd' && !event.target.closest('input, textarea')) toggleDebug();
+      if (event.key.toLowerCase() === 'd' && !event.target.closest('input, textarea, select')) toggleDebug();
     });
     window.addEventListener('pagehide', () => camera.stop());
+    setMode('off');
   </script>
 </body>
 </html>
