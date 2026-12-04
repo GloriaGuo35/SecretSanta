@@ -291,7 +291,18 @@ export class HatCamera {
     // Effects and labels are drawn unmirrored, so text reads the right way round.
     if (effects && this.gestures) this.fx.draw(ctx);
     if (ui && this.gestures) {
-      if (this.debug) this.drawHandLines(ctx);
+      if (this.debug) {
+        this.drawHandLines(ctx);
+        // What the gesture detector sees right now, to help get a pose right.
+        const text = `hands: ${this.hands.length}${this.poses?.length ? ` · ${this.poses.join(', ')}` : ''}`;
+        ctx.save();
+        ctx.font = '600 13px ui-monospace, monospace';
+        ctx.fillStyle = '#10231ee6';
+        ctx.fillRect(12, this.canvas.height - 64, ctx.measureText(text).width + 16, 22);
+        ctx.fillStyle = '#c4efaf';
+        ctx.fillText(text, 20, this.canvas.height - 48);
+        ctx.restore();
+      }
       this.fx.drawHolding(ctx, this.holding);
     }
   }
@@ -353,10 +364,6 @@ export class HatCamera {
     const { fx } = this;
     const face = this.faceInfo[0]?.box;
     switch (event.type) {
-      // Finger taps are deliberately silent.
-      case 'tapIndex': case 'tapMiddle': case 'tapRing': case 'tapPinky':
-        fx.tap(event.type, event.x, event.y);
-        break;
       case 'heart': sfx.chime(); fx.heart(event.x, event.y); break;
       case 'palms': sfx.whoosh(); fx.palms(); break;
       case 'thumbs': sfx.clink(); fx.cheers(event.x, event.y); break;
@@ -402,8 +409,9 @@ export class HatCamera {
         this.detectMs = this.detectMs == null ? took : this.detectMs * 0.9 + took * 0.1;
         if (this.detectMs > 45) this.slow = true;
         else if (this.detectMs < 25) this.slow = false;
-        const { events, holding } = this.engine.update(this.hands, this.faceInfo, now);
+        const { events, holding, poses } = this.engine.update(this.hands, this.faceInfo, now);
         this.holding = holding;
+        this.poses = poses;
         // Two faces leaning in under the mistletoe.
         const [a, b] = this.faceInfo;
         if (a && b && this.fx.mistletoeUp(now) && !this.fx.mistletoe.caught && !this.engine.suppressed.has('mistletoe')) {

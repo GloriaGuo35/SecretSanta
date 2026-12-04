@@ -7,25 +7,33 @@
 
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// `steady`: the most a hand may move (hand lengths per second) while holding the pose.
 export const HOLDS = {
-  // two-hand poses: must be held steady for a moment, and not right after a finger tap
-  heart: { ms: 550, cooldown: 2200, twoHands: true },
-  tree: { ms: 700, cooldown: 6000, twoHands: true },
-  palms: { ms: 650, cooldown: 2200, twoHands: true },
-  frame: { ms: 1200, cooldown: 2500, twoHands: true, ring: 'hold for the photo booth' },
-  // one-hand poses
+  heart: { ms: 550, cooldown: 2200, steady: 2.2 },
+  tree: { ms: 700, cooldown: 6000, steady: 2.2 },
+  palms: { ms: 650, cooldown: 2200, steady: 2.2 },
+  frame: { ms: 1000, cooldown: 2500, steady: 4, ring: 'hold for the photo booth' },
   thumbs: { ms: 400, cooldown: 1800 },
   peace: { ms: 1000, cooldown: 2500, ring: 'hold to take a photo' },
 };
 
-const TAP_ON = 0.24; // thumb this close to a fingertip = touching
-const TAP_OFF = 0.36; // ...and must move this far apart before it can tap again
-const TAPS = [
-  { type: 'tapIndex', tip: 8 },
-  { type: 'tapMiddle', tip: 12 },
-  { type: 'tapRing', tip: 16 },
-  { type: 'tapPinky', tip: 20 },
-];
+// Hand tracking blinks out now and then; a pose survives a gap this long.
+const GRACE_MS = 350;
+
+// An "L": index finger out, thumb sticking out to the side, other fingers folded.
+// Measured loosely, so it works with relaxed fingers and at any angle.
+export function isL(p, h) {
+  const reach = i => gap(p[0], p[i]);
+  const index = reach(8);
+  const short = i => reach(i) < index * 0.8;
+  const folded = short(12) && (short(16) || short(20));
+  const indexStraight = gap(p[5], p[8]) / h.unit > 0.5;
+  const thumb = { x: p[4].x - p[2].x, y: p[4].y - p[2].y };
+  const finger = { x: p[8].x - p[5].x, y: p[8].y - p[5].y };
+  const cos = (thumb.x * finger.x + thumb.y * finger.y) / ((Math.hypot(thumb.x, thumb.y) * Math.hypot(finger.x, finger.y)) || 1);
+  const thumbOut = cos < 0.6 && gap(p[4], p[5]) / h.unit > 0.35;
+  return index > gap(p[0], p[6]) * 1.1 && indexStraight && folded && thumbOut;
+}
 
 export function describeHand(p) {
   const unit = gap(p[0], p[9]) || 1;
@@ -36,8 +44,6 @@ export function describeHand(p) {
     unit,
     up: { index: extended(8, 6), middle: extended(12, 10), ring: extended(16, 14), pinky: extended(20, 18) },
     down: { index: curled(8, 6), middle: curled(12, 10), ring: curled(16, 14), pinky: curled(20, 18) },
-    thumbOut: gap(p[4], p[9]) / unit > 0.7 && gap(p[4], p[5]) / unit > 0.45,
-    touch: TAPS.map(t => gap(p[4], p[t.tip]) / unit),
   };
   h.open = h.up.index && h.up.middle && h.up.ring && h.up.pinky;
   h.fist = Object.values(h.down).filter(Boolean).length >= 3;
@@ -77,9 +83,8 @@ export function findPoses(hands) {
       && gap(a.p[0], b.p[0]) / unit > 2.3 && Math.abs(a.p[0].y - b.p[0].y) / unit < 1.2) {
       found.palms = { x: (a.p[9].x + b.p[9].x) / 2, y: (a.p[9].y + b.p[9].y) / 2 };
     }
-    // Frame: both hands make an L (index and thumb out, the rest curled).
-    const isL = ({ h }) => h.up.index && h.thumbOut && h.down.middle && h.down.ring && h.down.pinky;
-    if (isL(a) && isL(b)) found.frame = { x: (a.p[5].x + b.p[5].x) / 2, y: (a.p[5].y + b.p[5].y) / 2 };
+    // Frame: both hands make an L.
+    if (isL(a.p, a.h) && isL(b.p, b.h)) found.frame = { x: (a.p[5].x + b.p[5].x) / 2, y: (a.p[5].y + b.p[5].y) / 2 };
   }
   return found;
 }
@@ -88,9 +93,6 @@ export class GestureEngine {
   constructor() {
     this.holds = {};
     this.cooling = {};
-    this.touching = {};
-    this.lastTap = {};
-    this.lastAnyTap = -Infinity;
     this.wrists = {};
     this.shakes = {};
     this.kiss = { since: 0, until: 0 };
@@ -112,44 +114,21 @@ export class GestureEngine {
     const events = [];
     const holding = [];
 
-    // Thumb-to-fingertip taps: fire once on contact, re-arm when apart.
-    for (const { key, p, h } of hands) {
-      const on = (this.touching[key] ??= {});
-      const last = (this.lastTap[key] ??= {});
-      const order = h.touch.map((d, i) => ({ d, i })).sort((a, b) => a.d - b.d);
-      const [nearest, next] = order;
-      const active = !h.fist && nearest.d < TAP_ON && next.d - nearest.d > 0.06 ? TAPS[nearest.i].type : null;
-      if (active && !on[active] && now - (last[active] ?? -Infinity) > 110) {
-        const tip = p[TAPS[nearest.i].tip];
-        events.push({ type: active, x: (p[4].x + tip.x) / 2, y: (p[4].y + tip.y) / 2 });
-        last[active] = now;
-        this.lastAnyTap = now;
-      }
-      TAPS.forEach((tap, i) => {
-        if (tap.type === active) on[tap.type] = true;
-        else if (h.touch[i] > TAP_OFF) on[tap.type] = false;
-      });
-    }
-    const present = new Set(hands.map(hand => hand.key));
-    for (const key of Object.keys(this.touching)) if (!present.has(key)) delete this.touching[key];
-
-    // Two-hand poses only count while the hands are still.
-    let still = true;
+    // How fast the hands are moving (only counted when the tracker has new positions).
+    let speed = 0;
     for (const { key, p, h } of hands) {
       const before = this.wrists[key];
-      if (before && now > before.t) {
-        const speed = gap(p[0], before) / h.unit / ((now - before.t) / 1000);
-        if (speed > 2.2) still = false;
-      }
-      this.wrists[key] = { x: p[0].x, y: p[0].y, t: now };
+      const moved = !before || before.x !== p[0].x || before.y !== p[0].y;
+      if (before && moved && now > before.t) speed = Math.max(speed, gap(p[0], before) / h.unit / ((now - before.t) / 1000));
+      if (moved) this.wrists[key] = { x: p[0].x, y: p[0].y, t: now };
     }
-    const calm = still && now - this.lastAnyTap > 900;
+    this.speed = this.speed == null ? speed : this.speed * 0.6 + speed * 0.4;
 
     const poses = findPoses(hands);
     for (const [type, spec] of Object.entries(HOLDS)) {
       const pose = poses[type];
-      if (!pose || this.suppressed.has(type) || (spec.twoHands && !calm)) {
-        if (this.holds[type] && now - this.holds[type].seen > 160) delete this.holds[type];
+      if (!pose || this.suppressed.has(type) || (spec.steady && this.speed > spec.steady)) {
+        if (this.holds[type] && now - this.holds[type].seen > GRACE_MS) delete this.holds[type];
         continue;
       }
       const hold = (this.holds[type] ??= { since: now, fired: false });
@@ -220,6 +199,6 @@ export class GestureEngine {
       }
     }
 
-    return { events, holding, hands };
+    return { events, holding, hands, poses: Object.keys(poses) };
   }
 }

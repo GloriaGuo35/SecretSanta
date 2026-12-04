@@ -9,7 +9,6 @@ const HAND = '"Chalkboard SE", "Segoe Print", "Comic Sans MS", "Marker Felt", cu
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 const RAIN = ['🎄', '🎁', '⛄', '❄️', '⭐', '🦌', '🍪', '🔔', '🧦', '🎅'];
 const ORNAMENT_COLORS = ['#e2403f', '#f2c14e', '#5fa8e8', '#f6f0df', '#b05cc9', '#ff8a5c'];
-const LYRICS = ['jin', 'gle', 'bells', 'jin', 'gle', 'bells', 'jin', 'gle', 'all', 'the', 'way'];
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -27,7 +26,6 @@ export class Effects {
     this.swirl = null;
     this.tree = null;
     this.mistletoe = null;
-    this.lyric = 0;
     this.face = null; // largest face box, so lettering stays off it
     for (let i = 0; i < 26; i++) this.snow.push(this.flake(true));
   }
@@ -129,23 +127,6 @@ export class Effects {
 
   // ---------- gestures ----------
 
-  tap(finger, x, y) {
-    if (this.hangOrnament()) return;
-    if (finger === 'tapIndex') {
-      this.word(x, y, LYRICS[this.lyric++ % LYRICS.length]);
-      this.burst(x, y, ['note'], 1, { speed: 50, lift: 90, size: [28, 34] });
-    } else if (finger === 'tapMiddle') {
-      this.word(x, y, 'ding!');
-      this.burst(x, y, ['bell'], 1, { speed: 70, lift: 100, size: [34, 40] });
-      this.sparkles(x, y, 4, 70);
-    } else if (finger === 'tapRing') {
-      this.burst(x, y, ['snowflake'], 5, { speed: 210, lift: 40, size: [20, 32], gravity: 18, life: 2100 });
-      this.snowBoostUntil = Math.max(this.snowBoostUntil, performance.now() + 1500);
-    } else if (finger === 'tapPinky') {
-      this.burst(x, y, ['heart'], 4, { speed: 70, lift: 150, size: [22, 32], gravity: -10, life: 1900 });
-    }
-  }
-
   heart(x, y) {
     this.burst(x, y, ['heart', 'heart', 'sparkle'], 8, { speed: 240, lift: 160, size: [22, 34], gravity: 40, life: 2000 });
     this.lettering('Merry', 'Christmas');
@@ -231,14 +212,14 @@ export class Effects {
     for (let i = 0; i < 220; i++) this.snow.push({ ...this.flake(true), extra: true });
   }
 
-  // The painted tree appears beside you; finger taps hang ornaments on it.
+  // The painted tree appears beside you and decorates itself, one ornament at a time.
   showTree(seconds = 22) {
     const now = performance.now();
     const height = this.H * 0.62;
     const f = this.face;
     const faceX = f ? f.x + f.w / 2 : this.W / 2;
     const x = faceX > this.W / 2 ? this.W * 0.22 : this.W * 0.78;
-    this.tree = { x, base: this.H * 0.94, height, start: now, until: now + seconds * 1000, hung: [] };
+    this.tree = { x, base: this.H * 0.94, height, start: now, until: now + seconds * 1000, hung: [], nextAt: now + 1300 };
     return true;
   }
 
@@ -252,7 +233,6 @@ export class Effects {
     const i = tree.hung.length;
     const [sx, sy] = TREE_SLOTS[(i * 5) % TREE_SLOTS.length];
     tree.hung.push({ sx, sy, color: ORNAMENT_COLORS[i % ORNAMENT_COLORS.length], kind: i % 4 === 3 ? 'star' : 'bauble', born: performance.now() });
-    tree.until = Math.max(tree.until, performance.now() + 6000);
     return true;
   }
 
@@ -307,6 +287,10 @@ export class Effects {
     this.snow = this.snow.filter(f => !f.dead);
     if (this.mistletoe && now > this.mistletoe.until + 800) this.mistletoe = null;
     if (this.tree && now > this.tree.until) this.tree = null;
+    if (this.tree && now >= this.tree.nextAt) {
+      this.hangOrnament();
+      this.tree.nextAt = now + 550;
+    }
   }
 
   draw(ctx, now = performance.now()) {

@@ -13,25 +13,23 @@ The **Hat camera** (`/studio`) puts a Santa hat on every face and reacts to hand
 
 | Do this | You get |
 | --- | --- |
-| Tap your thumb to your index finger | a sung note ("jin-gle bells…") |
-| Thumb to middle finger | a ringing bell, *ding!* |
-| Thumb to ring finger | a flurry of snow |
-| Thumb to pinky | floating hearts |
 | Heart hands (index tips and thumb tips touching) | *Merry Christmas* |
 | Both palms out | *Happy Holidays* and a shower of festive emoji |
 | Thumbs up | clinking glasses, *cheers!* |
-| Fingertips together like a roof | a painted tree appears; tap your fingers to hang ornaments on it |
+| Fingertips together like a roof | a painted tree appears and decorates itself |
 | Pucker up | blow a kiss |
 | Open hand above your head | mistletoe hangs over you; lean in with someone for *caught under the mistletoe!* |
 | Shake a fist | snow globe |
 | Hold a ✌ peace sign | take a photo after a 3-2-1 countdown |
-| Two L's, like a frame | start the photo booth |
+| Two L's, like a frame (hold still for a second) | start the photo booth |
 
 Not sure how a gesture looks? Tap it in the list beside the camera to see its effect.
 
 **Photo booth:** choose *Classic* (4 poses) or *Party* (6 poses), optionally sign it, and press **Photo booth** (or make a frame with your hands). Each pose has a prompt and a countdown, and you get a printable strip to download.
 
-The finger taps are silent. The other effects make small sounds, which you can turn off with **Sound on/off**. There is no video recording.
+Some effects make small sounds, which you can turn off with **Sound on/off**. There is no video recording.
+
+If a gesture won't trigger, press **D** (or *Debug view*) to see the tracked hands and which poses the camera recognizes.
 
 ## Run it
 
