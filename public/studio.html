@@ -111,7 +111,7 @@
   <div class="shell">
     <header>
       <div class="wordmark"><svg aria-hidden="true" style="stroke:none"><use href="#icon-hat"/></svg> santa<span>studio</span></div>
-      <div class="header-note"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg> A little holiday magic</div>
+      <a class="header-note" href="/" style="text-decoration:none"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg> Grow a Christmas tree →</a>
     </header>
     <main>
       <section class="intro" aria-labelledby="page-title">
@@ -159,7 +159,7 @@
               <li><div><strong>Make room for merry</strong><p>Bring a friend. There’s a hat for everyone (up to four).</p></div></li>
             </ol>
           </section>
-          <div class="up-next"><div><p class="section-label">Next from the workshop</p><strong>The Santa coat</strong></div><span class="soon">Coming soon</span></div>
+          <div class="up-next"><div><p class="section-label">New from the workshop</p><strong>Christmas trees with cards from friends</strong></div><a class="soon" href="/" style="color:var(--cream);text-decoration:none">Try it</a></div>
           <button class="debug-button" id="debug-button" type="button" aria-pressed="false"><span>Behind the magic · Debug view</span><kbd>D</kbd></button>
         </aside>
       </div>
@@ -168,277 +168,91 @@
     <footer><span>SANTA STUDIO &nbsp; / &nbsp; Made for the merry moments.</span><span class="footer-signoff">Stay a little jolly.</span></footer>
   </div>
   <script type="module">
-    const video = document.querySelector('#video');
+    import { HatCamera } from '/js/hat-camera.js';
+
     const canvas = document.querySelector('#canvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
     const stage = document.querySelector('#stage');
     const startPanel = document.querySelector('#start-panel');
     const startButton = document.querySelector('#start-button');
     const snapshotButton = document.querySelector('#snapshot-button');
     const cameraStatus = document.querySelector('#camera-status');
     const hint = document.querySelector('#hint');
-    let stream;
-    let animationId;
-    let faceLandmarker;
-    let delegate = 'GPU';
-    let lastVideoTime = -1;
-    let latestFrame = { faces: [] };
-    let debug = false;
-    let fpsFrames = 0;
-    let fpsStartedAt = performance.now();
-    let lastStatus = '';
     const fpsOutput = document.querySelector('#fps');
     const debugButton = document.querySelector('#debug-button');
     const announcement = document.querySelector('#announcement');
+    let fpsTimer;
 
-    async function initFaceLandmarker() {
-      hint.hidden = false;
-      hint.textContent = 'Loading model…';
-      if (!faceLandmarker) {
-        const { FaceLandmarker, FilesetResolver } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest');
-        const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm');
-        const options = {
-          baseOptions: {
-            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-            delegate: 'GPU',
-          },
-          runningMode: 'VIDEO',
-          numFaces: 4,
-          outputFaceBlendshapes: false,
-          outputFacialTransformationMatrixes: false,
-        };
-        try {
-          faceLandmarker = await FaceLandmarker.createFromOptions(vision, options);
-          delegate = 'GPU';
-        } catch {
-          options.baseOptions.delegate = 'CPU';
-          faceLandmarker = await FaceLandmarker.createFromOptions(vision, options);
-          delegate = 'CPU';
+    const camera = new HatCamera(canvas, {
+      onStatus({ state, faces, message }) {
+        if (state === 'loading') {
+          // The preview is up; the face model is still on its way.
+          stage.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+          document.querySelector('#resolution').textContent = `${canvas.width} × ${canvas.height}`;
+          stage.dataset.live = 'true';
+          startPanel.hidden = true;
+          cameraStatus.textContent = 'Camera on';
+          snapshotButton.disabled = false;
+          hint.hidden = false;
+          hint.textContent = 'Loading model…';
         }
-      }
-      hint.textContent = 'Model ready';
-    }
-
-    function drawIdleBackground() {
-      const gradient = ctx.createRadialGradient(320, 205, 15, 320, 205, 410);
-      gradient.addColorStop(0, '#294538');
-      gradient.addColorStop(1, '#172d25');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    async function initCamera() {
-      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Open this page on localhost or HTTPS to use your camera.');
-      }
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-      video.srcObject = stream;
-      await video.play();
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      stage.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
-      document.querySelector('#resolution').textContent = `${canvas.width} × ${canvas.height}`;
-      stage.dataset.live = 'true';
-      startPanel.hidden = true;
-      cameraStatus.textContent = 'Camera on';
-    }
-
-    // 10: upper forehead; 234/454: face sides; 33/263: outer eye corners.
-    const LANDMARK = { forehead: 10, leftSide: 234, rightSide: 454, leftEye: 33, rightEye: 263 };
-
-    function computeHatTransform(landmarks, w, h) {
-      const forehead = landmarks[LANDMARK.forehead];
-      const left = landmarks[LANDMARK.leftSide];
-      const right = landmarks[LANDMARK.rightSide];
-      const eyeLeft = landmarks[LANDMARK.leftEye];
-      const eyeRight = landmarks[LANDMARK.rightEye];
-      const width = Math.hypot((right.x - left.x) * w, (right.y - left.y) * h) * 1.6;
-      const angle = Math.atan2((eyeRight.y - eyeLeft.y) * h, (eyeRight.x - eyeLeft.x) * w);
-      // Rotate local up (0, -offset) into image space: (sin(angle), -cos(angle)) * offset.
-      const offset = width * 0.25;
-      return {
-        x: forehead.x * w + Math.sin(angle) * offset,
-        y: forehead.y * h - Math.cos(angle) * offset,
-        width,
-        angle,
-      };
-    }
-
-    const HAT_IMAGE_URL = null; // Set to './assets/santa-hat.png' to opt in without a missing-file request by default.
-    let hatImage;
-
-    async function loadHatImage() {
-      if (!HAT_IMAGE_URL) return;
-      const image = new Image();
-      image.src = HAT_IMAGE_URL;
-      try {
-        await image.decode();
-        hatImage = image;
-      } catch {
-        hatImage = undefined;
-      }
-    }
-
-    function drawHat(ctx, width) {
-      if (hatImage) {
-        const height = width * hatImage.naturalHeight / hatImage.naturalWidth;
-        // The artwork's brim center is at 88% of its height; keep transparent padding minimal.
-        ctx.drawImage(hatImage, -width / 2, -height * 0.88, width, height);
-        return;
-      }
-      ctx.save();
-      ctx.scale(width, width);
-      const red = ctx.createLinearGradient(-0.4, -0.5, 0.4, 0.05);
-      red.addColorStop(0, '#f04d48');
-      red.addColorStop(0.55, '#db292f');
-      red.addColorStop(1, '#a91528');
-      ctx.fillStyle = red;
-      ctx.beginPath();
-      ctx.moveTo(-0.43, 0);
-      ctx.bezierCurveTo(-0.43, -0.27, -0.3, -0.64, -0.06, -0.66);
-      ctx.bezierCurveTo(0.2, -0.73, 0.4, -0.47, 0.47, -0.29);
-      ctx.bezierCurveTo(0.36, -0.34, 0.21, -0.47, 0.13, -0.4);
-      ctx.bezierCurveTo(0.19, -0.29, 0.37, -0.2, 0.43, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#ffffff17';
-      ctx.beginPath();
-      ctx.moveTo(-0.35, -0.06);
-      ctx.bezierCurveTo(-0.35, -0.3, -0.23, -0.55, -0.1, -0.6);
-      ctx.bezierCurveTo(-0.24, -0.33, -0.18, -0.17, -0.2, -0.06);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#91182b55';
-      ctx.lineWidth = 0.015;
-      ctx.beginPath();
-      ctx.moveTo(0.13, -0.4);
-      ctx.quadraticCurveTo(0.03, -0.29, 0.12, -0.12);
-      ctx.stroke();
-      const fur = ctx.createLinearGradient(0, -0.1, 0, 0.14);
-      fur.addColorStop(0, '#fffdf4');
-      fur.addColorStop(1, '#e1e4dc');
-      ctx.fillStyle = fur;
-      ctx.beginPath();
-      ctx.roundRect(-0.49, -0.085, 0.98, 0.21, 0.09);
-      ctx.fill();
-      for (let i = 0; i <= 12; i++) {
-        const x = -0.425 + i * 0.071;
-        ctx.beginPath();
-        ctx.ellipse(x, 0.025, 0.075, 0.12 + (i % 3) * 0.006, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#faf9ef';
-      ctx.beginPath();
-      ctx.arc(0.47, -0.285, 0.105, 0, Math.PI * 2);
-      ctx.fill();
-      for (let i = 0; i < 9; i++) {
-        const angle = i * Math.PI * 2 / 9;
-        ctx.beginPath();
-        ctx.arc(0.47 + Math.cos(angle) * 0.083, -0.285 + Math.sin(angle) * 0.083, 0.033, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    const SMOOTHING_ALPHA = 0.5;
-    const faceStates = new Map();
-    let detectionFrame = 0;
-
-    function smoothTransform(faceIndex, t) {
-      const previous = faceStates.get(faceIndex)?.transform;
-      let transform = { ...t };
-      if (previous) {
-        // Follow the shortest arc across ±π rather than rotating through a full turn.
-        const angleDelta = Math.atan2(Math.sin(t.angle - previous.angle), Math.cos(t.angle - previous.angle));
-        const angle = previous.angle + SMOOTHING_ALPHA * angleDelta;
-        transform = {
-          x: previous.x + SMOOTHING_ALPHA * (t.x - previous.x),
-          y: previous.y + SMOOTHING_ALPHA * (t.y - previous.y),
-          width: previous.width + SMOOTHING_ALPHA * (t.width - previous.width),
-          angle: Math.atan2(Math.sin(angle), Math.cos(angle)),
-        };
-      }
-      faceStates.set(faceIndex, { transform, lastSeen: detectionFrame });
-      return transform;
-    }
-
-    function expireMissingFaces() {
-      for (const [index, state] of faceStates) {
-        if (detectionFrame - state.lastSeen > 10) faceStates.delete(index);
-      }
-    }
-
-    function drawEffects(ctx, frame) {
-      frame.faces.forEach((landmarks, index) => {
-        const transform = smoothTransform(index, computeHatTransform(landmarks, canvas.width, canvas.height));
-        ctx.save();
-        ctx.translate(transform.x, transform.y);
-        ctx.rotate(transform.angle);
-        drawHat(ctx, transform.width);
-        ctx.restore();
-      });
-    }
-
-    function detectFrame(timestamp) {
-      return { faces: faceLandmarker.detectForVideo(video, timestamp).faceLandmarks };
-    }
-
-    function renderLoop() {
-      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.currentTime !== lastVideoTime) {
-        lastVideoTime = video.currentTime;
-        if (faceLandmarker) {
-          latestFrame = detectFrame(performance.now());
-          detectionFrame++;
-        }
-        ctx.save();
-        ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        // Mirror the video and every body-space overlay together, including head roll.
-        if (faceLandmarker) drawEffects(ctx, latestFrame);
-        ctx.restore();
-        if (faceLandmarker) {
-          expireMissingFaces();
-          const count = latestFrame.faces.length;
-          cameraStatus.textContent = count ? `Live · ${count} ${count === 1 ? 'face' : 'faces'}` : 'Live · Looking for you';
-          hint.hidden = count > 0;
+        if (state === 'live') {
+          cameraStatus.textContent = faces ? `Live · ${faces} ${faces === 1 ? 'face' : 'faces'}` : 'Live · Looking for you';
+          hint.hidden = faces > 0;
           hint.textContent = 'No face found · Step into the frame';
         }
-      }
-      animationId = requestAnimationFrame(renderLoop);
-    }
+        if (state === 'nomodel') { hint.hidden = false; hint.textContent = message; }
+      },
+    });
 
     startButton.addEventListener('click', async () => {
       startButton.disabled = true;
       document.querySelector('#panel-title').textContent = 'A little magic, coming up…';
       document.querySelector('#panel-description').textContent = 'Allow camera access in your browser to begin.';
       try {
-        await initCamera();
-        renderLoop();
-        await initFaceLandmarker();
+        await camera.start();
       } catch (error) {
-        cancelAnimationFrame(animationId);
-        stream?.getTracks().forEach(track => track.stop());
+        camera.stop();
         startPanel.hidden = false;
         stage.dataset.live = 'false';
         hint.hidden = true;
-        drawIdleBackground();
+        snapshotButton.disabled = true;
         cameraStatus.textContent = 'Setup unavailable';
         document.querySelector('#panel-title').textContent = 'Let’s get you connected.';
-        document.querySelector('#panel-description').textContent = error.name === 'NotAllowedError'
-          ? 'Camera permission was denied. Allow camera access in your browser’s site settings, then try again.'
-          : error.message;
+        document.querySelector('#panel-description').textContent = error.message;
         startButton.querySelector('span').textContent = 'Try again';
       } finally {
         startButton.disabled = false;
       }
     });
 
-    window.addEventListener('pagehide', () => {
-      cancelAnimationFrame(animationId);
-      stream?.getTracks().forEach(track => track.stop());
+    snapshotButton.addEventListener('click', async () => {
+      snapshotButton.disabled = true;
+      try {
+        const { photo } = await camera.capture();
+        const link = document.createElement('a');
+        link.href = photo;
+        link.download = `santa-studio-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`;
+        link.click();
+        announcement.textContent = 'Snapshot saved. Looking merry!';
+      } catch (error) {
+        announcement.textContent = error.message;
+      } finally {
+        snapshotButton.disabled = !camera.live;
+      }
     });
-    drawIdleBackground();
+
+    function toggleDebug() {
+      camera.debug = !camera.debug;
+      debugButton.setAttribute('aria-pressed', String(camera.debug));
+      fpsOutput.hidden = !camera.debug;
+      clearInterval(fpsTimer);
+      if (camera.debug) fpsTimer = setInterval(() => { fpsOutput.textContent = `${camera.fps} fps`; }, 500);
+    }
+    debugButton.addEventListener('click', toggleDebug);
+    window.addEventListener('keydown', event => {
+      if (event.key.toLowerCase() === 'd' && !event.target.closest('input, textarea')) toggleDebug();
+    });
+    window.addEventListener('pagehide', () => camera.stop());
   </script>
 </body>
 </html>
