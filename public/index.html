@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10241f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23e96852' d='M5 29Q9 2 28 7L36 20Q27 14 26 26Z'/%3E%3Crect x='3' y='26' width='28' height='9' rx='4' fill='%23fff4de'/%3E%3Ccircle cx='35' cy='21' r='5' fill='%23fff4de'/%3E%3C/svg%3E">
+  <title>Santa Studio — Grow a tree your friends can decorate</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 48px; align-items: center; }
+    .plant-form { margin-top: 28px; display: grid; gap: 12px; max-width: 440px; }
+    .plant-row { display: flex; gap: 10px; }
+    .plant-row .input { flex: 1; min-width: 0; }
+    .hero .tree-stage { padding-top: 22px; }
+    .hero .tree-box { pointer-events: none; }
+    .welcome-back { margin-top: 26px; display: grid; gap: 8px; max-width: 440px; }
+    .tree-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid #d9bf8755; border-radius: 12px; background: #d9bf870d; color: var(--cream); text-decoration: none; }
+    .tree-link:hover { background: #d9bf871a; }
+    .tree-link strong { font: 18px var(--serif); font-weight: normal; }
+    .tree-link small { display: block; color: var(--muted); font-size: 12px; }
+    .steps { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .step { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #ffffff05; }
+    .step b { display: block; color: var(--gold); font: 12px ui-monospace, monospace; margin-bottom: 10px; }
+    .step strong { display: block; font: 18px/1.3 var(--serif); font-weight: normal; margin-bottom: 6px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 30px; } .hero .tree-stage { max-width: 420px; width: 100%; margin: 0 auto; } .steps { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .plant-row { flex-direction: column; } .steps { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="header"></div>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Santa Studio · Christmas 2026</div>
+          <h1>Grow a tree.<br>Let your friends <em>deck it.</em></h1>
+          <p class="lede">Plant your own Christmas tree, share the link, and your friends hang decorations on it — each one hiding a card and a festive photo, just for you.</p>
+          <form class="plant-form" id="plant-form" novalidate>
+            <div class="field">
+              <label for="name">Your name</label>
+              <div class="plant-row">
+                <input class="input" id="name" name="name" maxlength="40" autocomplete="given-name" placeholder="e.g. Gloria" required>
+                <button class="btn btn-primary" type="submit" id="plant-button">Plant my tree</button>
+              </div>
+            </div>
+            <p class="error-text" id="plant-error" role="alert"></p>
+          </form>
+          <div class="welcome-back" id="my-trees" hidden>
+            <p class="section-label">Your trees on this device</p>
+          </div>
+        </div>
+        <div class="tree-stage" id="preview-stage" aria-hidden="true">
+          <div class="tree-box"><div id="preview-tree"></div><div class="ornaments" id="preview-ornaments"></div></div>
+        </div>
+      </section>
+      <section class="steps" aria-label="How it works">
+        <div class="step"><b>01</b><strong>Plant your tree</strong><p>Type your name. Your tree gets its own link and QR code.</p></div>
+        <div class="step"><b>02</b><strong>Share the link</strong><p>Friends on the same Wi-Fi or hotspot open it on their phones.</p></div>
+        <div class="step"><b>03</b><strong>Cards &amp; hats</strong><p>They write a card, snap a photo in a Santa hat, and drag a decoration onto your tree.</p></div>
+        <div class="step"><b>04</b><strong>Open your gifts</strong><p>Tap a decoration to read it — and make a picture of you two together.</p></div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>SANTA STUDIO &nbsp;/&nbsp; Made for the merry moments.</span><span class="signoff">Stay a little jolly.</span></footer>
+  </div>
+  <script type="module">
+    import { installIcons, headerHtml, letItSnow, icon } from '/js/ui.js';
+    import { treeSvg, decorationSvg } from '/js/decorations.js';
+    import { api, local, escapeHtml, possessive } from '/js/api.js';
+
+    installIcons();
+    document.querySelector('#header').outerHTML = headerHtml('home');
+    document.querySelector('#preview-tree').outerHTML = treeSvg();
+    letItSnow(document.querySelector('#preview-stage'), 30);
+    const sample = [['bauble', .42, .46], ['gingerbread', .6, .55], ['candycane', .33, .7], ['star', .52, .26], ['bell', .7, .73], ['holly', .47, .62]];
+    document.querySelector('#preview-ornaments').innerHTML = sample.map(([type, x, y], i) =>
+      `<span class="ornament" style="left:${x * 100}%;top:${y * 100}%;--sway-delay:${-i * .7}s">${decorationSvg(type)}</span>`).join('');
+
+    const nameInput = document.querySelector('#name');
+    nameInput.value = local.name || '';
+
+    const trees = Object.entries(local.state.trees).sort((a, b) => b[1].savedAt - a[1].savedAt);
+    if (trees.length) {
+      const list = document.querySelector('#my-trees');
+      list.hidden = false;
+      for (const [id, tree] of trees.slice(0, 4)) {
+        list.insertAdjacentHTML('beforeend', `<a class="tree-link" href="/tree/${encodeURIComponent(id)}"><span><strong>${escapeHtml(possessive(tree.ownerName))} tree</strong><small>Open to read your cards</small></span>${icon('arrow')}</a>`);
+      }
+    }
+
+    document.querySelector('#plant-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const error = document.querySelector('#plant-error');
+      const button = document.querySelector('#plant-button');
+      const name = nameInput.value.trim();
+      error.textContent = '';
+      if (!name) { error.textContent = 'Tell us your name first.'; nameInput.focus(); return; }
+      button.disabled = true;
+      button.textContent = 'Planting…';
+      try {
+        const tree = await api('/trees', { method: 'POST', body: { name } });
+        local.rememberTree(tree.id, tree.ownerKey, tree.ownerName);
+        local.name = name;
+        location.href = `/tree/${encodeURIComponent(tree.id)}?new=1`;
+      } catch (e) {
+        error.textContent = e.message;
+        button.disabled = false;
+        button.textContent = 'Plant my tree';
+      }
+    });
+  </script>
+</body>
+</html>

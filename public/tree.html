@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10241f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%232e6a4b' d='M20 3 35 33H5Z'/%3E%3Crect x='17' y='32' width='6' height='6' fill='%236b4630'/%3E%3Ccircle cx='15' cy='24' r='2.6' fill='%23e96852'/%3E%3Ccircle cx='24' cy='18' r='2.4' fill='%23f2c96d'/%3E%3C/svg%3E">
+  <title>A Christmas tree — Santa Studio</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    .page-message { text-align: center; padding: 80px 0; color: var(--muted); }
+    .page-message h1 { color: var(--cream); }
+    .tree-head { margin-bottom: 24px; }
+    .tree-head .lede { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #9aafa2; display: inline-block; }
+    .live-dot.on { background: #b8e7a4; box-shadow: 0 0 8px #b8e7a488; }
+    .tree-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+    aside { display: grid; gap: 16px; }
+    .tree-stage.drop-ok { border-color: var(--gold); box-shadow: 0 0 0 3px #d9bf8733 inset; }
+    .ornament.is-unread svg { filter: drop-shadow(0 0 7px #ffd27a) drop-shadow(0 4px 4px #0000004d); }
+    .ornament.is-unread::after { content: ""; position: absolute; right: 8%; top: 22%; width: 11px; height: 11px; border-radius: 50%; background: var(--red); border: 2px solid var(--cream); }
+
+    /* Owner panels */
+    .panel h2 { margin-bottom: 8px; }
+    .panel p.hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .qr-wrap { display: flex; justify-content: center; margin: 4px 0 14px; }
+    .qr { width: 190px; height: 190px; border-radius: 12px; background: var(--cream); padding: 8px; display: block; }
+    .link-row { display: flex; gap: 8px; }
+    .link-row .input { font-size: 13px; min-height: 42px; font-family: ui-monospace, monospace; }
+    .link-row .btn { min-height: 42px; padding: 8px 14px; }
+    .share-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .address-select { margin-top: 10px; min-height: 40px; font-size: 13px; }
+    details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; color: var(--muted); }
+    summary { cursor: pointer; color: var(--cream); }
+    details p { margin: 8px 0; }
+    .selfie-row { display: flex; gap: 14px; align-items: center; }
+    .selfie-thumb { width: 84px; height: 84px; flex-shrink: 0; border-radius: 50%; object-fit: cover; background: #0c1d18; border: 2px solid #d9bf8766; display: grid; place-items: center; color: var(--muted); }
+    .selfie-thumb svg.icon { width: 30px; height: 30px; }
+    .selfie-row strong { display: block; font: 17px/1.3 var(--serif); font-weight: normal; }
+    .selfie-row p { margin: 4px 0 10px; color: var(--muted); font-size: 12px; }
+    .stat-row { display: flex; gap: 10px; }
+    .stat { flex: 1; text-align: center; padding: 10px; border-radius: 10px; background: #ffffff08; }
+    .stat b { display: block; font: 26px var(--serif); font-weight: normal; color: var(--gold); }
+    .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .my-cards { display: grid; gap: 8px; }
+    .my-card { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; text-align: left; color: var(--cream); }
+    .my-card svg:not(.icon) { width: 30px; height: 38px; }
+    .my-card span { flex: 1; font-size: 13px; }
+    .plant-own { text-align: center; font-size: 13px; }
+
+    /* Placing a decoration */
+    .placing { margin-top: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid #d9bf8766; background: #d9bf870d; }
+    .placing-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .placing-head strong { font: 18px/1.3 var(--serif); font-weight: normal; }
+    .placing-head p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .tray { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+    .tray-item { aspect-ratio: 64 / 92; border-radius: 10px; border: 1px solid var(--line); background: #10241f; padding: 6px 4px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; transition: border-color .15s, transform .15s; }
+    .tray-item:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .tray-item svg { width: 100%; flex: 1; min-height: 0; pointer-events: none; }
+    .tray-item span { font-size: 9px; color: var(--muted); line-height: 1.2; text-align: center; pointer-events: none; }
+    .tray-item.chosen { border-color: var(--gold); background: #d9bf871a; }
+    .confirm { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    .confirm span { color: var(--muted); font-size: 13px; }
+    .drag-ghost { position: fixed; z-index: 200; pointer-events: none; transform: translateX(-50%); filter: drop-shadow(0 10px 10px #0006); }
+    .drag-ghost svg { width: 100%; height: 100%; display: block; }
+    .drag-ghost.returning { transition: left .25s, top .25s, opacity .25s; opacity: 0; }
+
+    /* Sheets (dialogs) */
+    dialog.sheet { width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; border: 1px solid #ffffff26; border-radius: 20px; background: var(--panel); color: var(--cream); box-shadow: 0 30px 80px #000a; overflow: auto; }
+    dialog.sheet::backdrop { background: #050d0bcc; backdrop-filter: blur(3px); }
+    .sheet-body { padding: 22px 22px 20px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .sheet-head h2 { margin: 2px 0 0; }
+    .close-btn { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line); background: #ffffff08; display: grid; place-items: center; color: var(--cream); }
+    .steps-dots { display: flex; gap: 6px; }
+    .steps-dots i { width: 22px; height: 4px; border-radius: 2px; background: #ffffff22; }
+    .steps-dots i.on { background: var(--gold); }
+    .sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .sheet-actions .right { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+
+    /* Card styles */
+    .styles { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .style-chip { display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 99px; border: 1px solid var(--line); background: transparent; font-size: 12px; color: var(--cream); }
+    .style-chip i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ffffff55; }
+    .style-chip[aria-checked="true"] { border-color: var(--gold); background: #d9bf871a; }
+    .paper { --accent: #c3343a; --paper: #fbf4e6; --ink: #2d2622; position: relative; background: var(--paper); color: var(--ink); border-radius: 12px; padding: 26px 24px 22px; box-shadow: 0 12px 30px #0005; overflow: hidden; }
+    .paper::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: repeating-linear-gradient(-45deg, var(--accent) 0 10px, var(--paper) 10px 20px); }
+    .paper.style-evergreen { --accent: #2f6f4f; --paper: #eef3ea; --ink: #1f2b23; }
+    .paper.style-snow { --accent: #5d8fc2; --paper: #f1f6fb; --ink: #1d2a36; background-image: radial-gradient(#c9dbee 1.4px, transparent 1.6px); background-size: 22px 22px; }
+    .paper.style-gold { --accent: #b48a3c; --paper: #fbf3df; --ink: #33291b; }
+    .paper.style-classic .accent-dot, .accent { color: var(--accent); }
+    .hand { font-family: "Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Neue", "Comic Sans MS", cursive; }
+    .paper .dear { font-size: 20px; margin: 0 0 8px; color: var(--accent); }
+    .paper textarea { width: 100%; min-height: 150px; border: 0; background: repeating-linear-gradient(transparent 0 29px, #00000014 29px 30px); line-height: 30px; font-size: 18px; color: var(--ink); resize: vertical; padding: 0; outline: none; }
+    .paper textarea::placeholder { color: #00000055; }
+    .paper .sign-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; margin-top: 8px; font-size: 18px; color: var(--accent); }
+    .paper .sign-row input { width: 170px; border: 0; border-bottom: 1.5px dashed #00000033; background: transparent; color: var(--ink); font-size: 18px; padding: 2px 4px; outline: none; }
+    .paper .sign-row input:focus, .paper textarea:focus { background-color: #0000000a; }
+    .char-count { text-align: right; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    /* Camera panel */
+    .camera-panel { display: grid; gap: 12px; }
+    .cam-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #172e27; border: 1px solid #52685b; }
+    .cam-stage canvas, .cam-result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+    .cam-message { margin: 0; color: #c6d3c9; font-size: 14px; max-width: 300px; }
+    .cam-status { position: absolute; top: 12px; left: 12px; background: #10231ee6; padding: 4px 10px; border-radius: 6px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; font-weight: 600; }
+    .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .cam-stage.flash .cam-flash { animation: flash .45s ease-out; }
+    @keyframes flash { from { opacity: .9; } }
+    .cam-actions { display: flex; justify-content: center; gap: 10px; }
+    .cam-actions:empty { display: none; }
+
+    /* Opened card */
+    .card-sheet { width: min(760px, calc(100% - 20px)) !important; background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+    .open-card { position: relative; perspective: 1600px; }
+    .open-card .paper { padding: 0; display: grid; grid-template-columns: 1fr 1fr; min-height: 420px; }
+    .card-photo { padding: 30px 22px 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; border-right: 1px dashed #00000022; }
+    .card-text { padding: 34px 26px 24px; display: flex; flex-direction: column; }
+    .card-text .msg { white-space: pre-wrap; font-size: 19px; line-height: 1.55; margin: 0; flex: 1; overflow-wrap: anywhere; }
+    .card-text .sign { text-align: right; font-size: 20px; color: var(--accent); margin: 16px 0 0; }
+    .polaroid { background: #fff; padding: 10px 10px 34px; box-shadow: 0 6px 18px #0003; transform: rotate(-2deg); width: 100%; max-width: 320px; position: relative; }
+    .polaroid img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; background: #ddd; }
+    .polaroid.wide img { aspect-ratio: auto; }
+    .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 15px; color: #444; }
+    .photo-tabs { display: inline-flex; padding: 3px; border-radius: 99px; background: #0000000f; }
+    .photo-tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; color: #00000088; display: inline-flex; gap: 6px; align-items: center; }
+    .photo-tabs button svg.icon { width: 15px; height: 15px; }
+    .photo-tabs button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px #0002; }
+    .together-cta { text-align: center; color: #00000099; font-size: 13px; max-width: 280px; }
+    .together-cta .btn { margin-top: 8px; }
+    .no-photo { flex: 1; display: grid; place-items: center; text-align: center; color: #00000066; font-size: 14px; }
+    .no-photo svg { width: 110px; height: 140px; }
+    .card-cover { position: absolute; inset: 0; z-index: 3; border-radius: 12px; background: var(--paper, #fbf4e6); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 30px; transform-origin: left center; transition: transform .9s cubic-bezier(.5, 0, .3, 1), opacity .9s; backface-visibility: hidden; box-shadow: 0 12px 30px #0005; cursor: pointer; border: 0; width: 100%; font: inherit; }
+    .card-cover::before { content: ""; position: absolute; inset: 14px; border: 2px solid var(--accent); border-radius: 8px; opacity: .45; pointer-events: none; }
+    .card-cover svg { width: 120px; height: 150px; filter: drop-shadow(0 8px 8px #0003); }
+    .card-cover .to { font: italic 30px var(--serif); margin: 0; color: var(--accent); }
+    .card-cover .from { margin: 0; font-size: 15px; opacity: .7; }
+    .card-cover .tap { margin-top: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; color: var(--accent); }
+    .open-card.opened .card-cover { transform: rotateY(-105deg); opacity: 0; pointer-events: none; }
+    .card-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .card-toolbar .group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-close { position: absolute; top: -14px; right: -14px; z-index: 5; background: var(--panel); }
+
+    @media (max-width: 900px) { .tree-layout { grid-template-columns: minmax(0, 1fr); } aside { grid-template-columns: repeat(2, minmax(0, 1fr)); } .owner-share { grid-row: span 2; } }
+    @media (max-width: 640px) {
+      aside { grid-template-columns: minmax(0, 1fr); }
+      .tray { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .tray-item span { font-size: 10px; }
+      .open-card .paper { grid-template-columns: 1fr; }
+      .card-photo { border-right: 0; border-bottom: 1px dashed #00000022; padding-bottom: 18px; }
+      .card-text { padding: 22px 22px 22px; }
+      .card-close { top: 8px; right: 8px; }
+      .paper .sign-row input { width: 140px; }
+      .sheet-body { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="header"></div>
+    <main>
+      <div class="page-message" id="loading"><p>Fetching the tree…</p></div>
+      <div class="page-message" id="not-found" hidden>
+        <h1>No tree here.</h1>
+        <p id="not-found-text">We couldn’t find that tree. Check the link and try again.</p>
+        <p><a class="btn btn-primary" href="/">Plant your own tree</a></p>
+      </div>
+      <section id="tree-page" hidden>
+        <div class="tree-head">
+          <div class="eyebrow" id="eyebrow">A Christmas tree for</div>
+          <h1 id="title"></h1>
+          <p class="lede"><span class="live-dot" id="live-dot" title="Live updates"></span><span id="count"></span></p>
+        </div>
+        <div class="tree-layout">
+          <div class="tree-column">
+            <div class="tree-stage" id="stage">
+              <div class="tree-box" id="tree-box"><div id="tree-art"></div><div class="ornaments" id="ornaments"></div></div>
+              <div class="tree-sign" id="tree-sign"></div>
+              <div class="tree-empty" id="tree-empty" hidden></div>
+            </div>
+            <div class="placing" id="placing" hidden>
+              <div class="placing-head">
+                <div><strong id="placing-title">Now hang it on the tree</strong><p id="placing-help">Drag a decoration onto a branch — or tap one to drop it on.</p></div>
+                <button class="btn btn-quiet" type="button" id="placing-cancel">Cancel</button>
+              </div>
+              <div class="tray" id="tray" role="list"></div>
+              <div class="confirm" id="confirm" hidden>
+                <span>Drag it around until it looks just right.</span>
+                <button class="btn btn-primary" type="button" id="hang-button">Hang it on the tree</button>
+              </div>
+            </div>
+          </div>
+          <aside id="aside" aria-label="Tree options"></aside>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>SANTA STUDIO &nbsp;/&nbsp; Made for the merry moments.</span><span class="signoff">Stay a little jolly.</span></footer>
+  </div>
+
+  <dialog class="sheet" id="wizard" aria-labelledby="wizard-title">
+    <div class="sheet-body">
+      <div class="sheet-head">
+        <div><div class="steps-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><h2 id="wizard-title">Write your card</h2></div>
+        <button class="close-btn" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div id="step-write">
+        <div class="styles" role="radiogroup" aria-label="Card design" id="styles"></div>
+        <div class="paper style-classic" id="draft-paper">
+          <p class="dear hand" id="draft-dear"></p>
+          <label class="visually-hidden" for="draft-message">Your message</label>
+          <textarea class="hand" id="draft-message" maxlength="1200" placeholder="Write something merry…"></textarea>
+          <div class="sign-row hand"><label for="draft-from">Love,</label><input class="hand" id="draft-from" maxlength="40" placeholder="your name" autocomplete="given-name"></div>
+        </div>
+        <div class="char-count" id="char-count">0 / 1200</div>
+        <p class="error-text" id="write-error" role="alert"></p>
+        <div class="sheet-actions"><span></span><div class="right"><button class="btn btn-primary" type="button" id="to-photo">Add a festive photo</button></div></div>
+      </div>
+      <div id="step-photo" hidden>
+        <p class="hint" style="margin:0 0 12px;color:var(--muted);font-size:14px">Snap a picture in a Santa hat to tuck inside your card. <span id="photo-together-note"></span></p>
+        <div id="camera-slot"></div>
+        <div class="sheet-actions">
+          <button class="btn btn-quiet" type="button" id="back-to-write"></button>
+          <div class="right"><button class="btn btn-ghost" type="button" id="skip-photo">Skip photo</button><button class="btn btn-primary" type="button" id="use-photo" hidden>Use this photo</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="selfie-dialog" aria-labelledby="selfie-title">
+    <div class="sheet-body">
+      <div class="sheet-head">
+        <div><div class="eyebrow">Your photo</div><h2 id="selfie-title">Strike a festive pose</h2></div>
+        <button class="close-btn" type="button" data-close aria-label="Close"></button>
+      </div>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">This photo is paired with your friends’ photos so it looks like you were together. Face the camera, a little to one side.</p>
+      <div id="selfie-camera-slot"></div>
+      <p class="error-text" id="selfie-error" role="alert"></p>
+      <div class="sheet-actions"><span></span><div class="right"><button class="btn btn-primary" type="button" id="save-selfie" disabled>Save my photo</button></div></div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet card-sheet" id="card-dialog" aria-label="Christmas card">
+    <div class="open-card" id="open-card"></div>
+  </dialog>
+
+  <script type="module" src="/js/tree.js"></script>
+</body>
+</html>
