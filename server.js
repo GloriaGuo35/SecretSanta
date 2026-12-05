@@ -1,4 +1,4 @@
-// Santa Studio local server.
+// Evergreetings local server.
 //
 // Serves the site over plain HTTP (for the laptop, at http://localhost) and HTTPS
 // with a self-signed certificate (for phones on the same hotspot: browsers only
@@ -160,7 +160,7 @@ async function loadCertificate() {
 
   const notAfter = new Date();
   notAfter.setFullYear(notAfter.getFullYear() + 1);
-  const pems = await selfsigned.generate([{ name: 'commonName', value: 'Santa Studio (local)' }], {
+  const pems = await selfsigned.generate([{ name: 'commonName', value: 'Evergreetings (local)' }], {
     keySize: 2048,
     algorithm: 'sha256',
     notAfterDate: notAfter,
@@ -366,7 +366,7 @@ app.use((error, req, res, next) => {
     const lan = lanAddresses();
     const lines = [
       '',
-      '  🎄  Santa Studio is running',
+      '  🎄  Evergreetings is running',
       '',
       `  On this laptop:     http://localhost:${HTTP_PORT}`,
       ...lan.map((a, i) => `  ${i === 0 ? 'On phones:         ' : '                   '} https://${a.address}:${HTTPS_PORT}   (${a.name})`),

@@ -1,4 +1,4 @@
-# Santa Studio 🎄
+# Evergreetings 🎄
 
 Grow a Christmas tree your friends can decorate, over your own Wi-Fi or phone hotspot.
 
