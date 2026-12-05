@@ -1,5 +1,5 @@
 {
-  "name": "santa-studio",
+  "name": "evergreetings",
   "version": "1.0.0",
   "description": "Grow a Christmas tree your friends can decorate with cards and Santa-hat photos, on your local network.",
   "main": "server.js",

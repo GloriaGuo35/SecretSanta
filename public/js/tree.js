@@ -56,7 +56,7 @@ async function init() {
   if (tree.isOwner) local.rememberTree(tree.id, ownerKey, tree.ownerName);
   else ownerKey = undefined;
 
-  document.title = `${possessive(tree.ownerName)} tree — Santa Studio`;
+  document.title = `${possessive(tree.ownerName)} tree — Evergreetings`;
   $('#title').innerHTML = `${escapeHtml(possessive(tree.ownerName))} <em>tree</em>`;
   $('#eyebrow').textContent = tree.isOwner ? 'Welcome back to' : 'You’re visiting';
   $('#tree-sign').textContent = `${possessive(tree.ownerName)} tree`;

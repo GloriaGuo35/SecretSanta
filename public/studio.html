@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10241f">
   <meta name="description" content="A little holiday magic, live from your webcam. Try on a Santa hat and take a festive snapshot. No uploads, no sign-up.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23e96852' d='M5 29Q9 2 28 7L36 20Q27 14 26 26Z'/%3E%3Crect x='3' y='26' width='28' height='9' rx='4' fill='%23fff4de'/%3E%3Ccircle cx='35' cy='21' r='5' fill='%23fff4de'/%3E%3C/svg%3E">
-  <title>Santa Studio — A little holiday magic</title>
+  <title>Evergreetings — A little holiday magic</title>
   <style>
     :root { color-scheme: dark; --bg: #10241f; --panel: #162e27; --cream: #f6f0df; --muted: #a8bab0; --line: #ffffff1c; --red: #ee7963; --gold: #d9bf87; --green: #aed2a8; }
     * { box-sizing: border-box; }
@@ -215,7 +215,7 @@
       </div>
       <div class="privacy"><svg aria-hidden="true"><use href="#icon-lock"/></svg> Your camera stays yours. Everything is processed on this device.</div>
     </main>
-    <footer><span>SANTA STUDIO &nbsp; / &nbsp; Made for the merry moments.</span><span class="footer-signoff">Stay a little jolly.</span></footer>
+    <footer><span>EVERGREETINGS &nbsp; / &nbsp; Made for the merry moments.</span><span class="footer-signoff">Stay a little jolly.</span></footer>
   </div>
   <dialog class="result" id="result" aria-labelledby="result-title">
     <h2 id="result-title"></h2>
@@ -382,7 +382,7 @@
       try {
         const photo = await takePhoto();
         announcement.textContent = 'Snapshot taken. Looking merry!';
-        showResult('Your snapshot', photo, `santa-studio-${stamp()}.jpg`);
+        showResult('Your snapshot', photo, `evergreetings-${stamp()}.jpg`);
       } catch (error) {
         announcement.textContent = error.message;
       }
